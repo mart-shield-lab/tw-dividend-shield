@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 
 const root = process.cwd();
 const gitDir = `${root}/.git`;
-const remoteUrl = 'https://github.com/olan0917-bot/tw-dividend-shield.git';
+const remoteUrl = 'https://github.com/mart-shield-lab/tw-dividend-shield.git';
 
 function runGit(args, { allowFailure = false } = {}) {
   const result = spawnSync('git', args, { cwd: root, stdio: 'inherit', windowsHide: false });
@@ -16,8 +16,8 @@ function runGit(args, { allowFailure = false } = {}) {
 
 try {
   if (!fs.existsSync(gitDir)) runGit(['init']);
-  runGit(['config', '--local', 'user.name', 'olan0917-bot']);
-  runGit(['config', '--local', 'user.email', 'olan0917-bot@users.noreply.github.com']);
+  runGit(['config', '--local', 'user.name', 'mart-shield-lab']);
+  runGit(['config', '--local', 'user.email', 'mart-shield-lab@users.noreply.github.com']);
 
   const remoteCheck = spawnSync('git', ['remote', 'get-url', 'origin'], {
     cwd: root,
@@ -41,8 +41,31 @@ try {
   if (status.stdout.trim()) runGit(['commit', '-m', 'Update tw-dividend-shield site']);
 
   runGit(['branch', '-M', 'main']);
-  runGit(['push', '-u', 'origin', 'main']);
-  console.log('\n發布成功！網站網址：https://olan0917-bot.github.io/tw-dividend-shield/');
+  const authorCheck = spawnSync('git', ['show', '-s', '--format=%an', 'HEAD'], {
+    cwd: root,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'inherit'],
+    windowsHide: false,
+  });
+  if (authorCheck.error) throw authorCheck.error;
+  if (authorCheck.status !== 0) throw new Error('無法檢查目前 HEAD 的作者。');
+
+  const commitCountCheck = spawnSync('git', ['rev-list', '--count', 'HEAD'], {
+    cwd: root,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'inherit'],
+    windowsHide: false,
+  });
+  if (commitCountCheck.error) throw commitCountCheck.error;
+  if (commitCountCheck.status !== 0) throw new Error('無法檢查 Git commit 總數。');
+
+  if (authorCheck.stdout.trim() === 'olan0917-bot' && commitCountCheck.stdout.trim() === '1') {
+    runGit(['commit', '--amend', '--author=mart-shield-lab <mart-shield-lab@users.noreply.github.com>', '--no-edit']);
+    runGit(['push', '--force-with-lease', '-u', 'origin', 'main']);
+  } else {
+    runGit(['push', '-u', 'origin', 'main']);
+  }
+  console.log('\n發布成功！網站網址：https://mart-shield-lab.github.io/tw-dividend-shield/');
 } catch (error) {
   console.error(`\n發布失敗：${error.message}`);
   process.exitCode = 1;
