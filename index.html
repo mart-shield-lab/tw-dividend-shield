@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="股息神盾提供台灣存股族二代健保、ETF 折溢價、領息月曆與股利所得稅試算。">
+  <title>股息神盾｜2026 台灣存股省稅・領息避雷</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f4c81">
+  <style>
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .75rem; margin-block: .75rem; }
+    .pricing-grid label { display: flex; align-items: flex-start; gap: .5rem; padding: .75rem; border: 1px solid currentColor; cursor: pointer; }
+    .pricing-grid label:has(input:checked) { outline: 2px solid currentColor; outline-offset: -2px; }
+    .pricing-grid input[type="radio"] { width: auto; flex: none; }
+  </style>
+</head>
+<body class="mode-simple">
+  <header class="site-header">
+    <div class="shell header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">🛡️</span>
+        <div>
+          <div class="brand-title">
+            <span>股息神盾</span>
+            <span id="vipBadge" class="badge badge-neutral">免費版</span>
+          </div>
+          <p>上班族開源節流每日雷達（存股活情報＋3C 撿便宜）</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="button button-plain" type="button" id="btnOpenGuide" aria-label="開啟使用教學" aria-haspopup="dialog" aria-controls="modalGuide">📖 教學</button>
+        <button class="button button-plain" type="button" id="btnPrivacyMask" aria-pressed="false">👁️ 隱藏金額</button>
+        <button class="button button-plain" type="button" id="btnChangelog" aria-haspopup="dialog">🔔 更新紀錄<span class="notification-dot" id="changelogDot" aria-label="有新更新"></span></button>
+        <button class="button button-plain" type="button" id="btnThemeToggle" aria-pressed="false">🌙 深色切換</button>
+        <button class="button button-vip" type="button" id="btnOpenVip" aria-haspopup="dialog" aria-controls="modalVip">💎 升級 VIP</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell main-content" id="mainContent">
+    <div id="noticeBar" class="notice-bar" role="status">
+      <span class="notice-label">公告</span>
+      <span>已收錄 2026 年試算參數。ETF 折溢價清單使用示範快照。</span>
+    </div>
+    <aside id="welcomeBanner" class="welcome-banner" aria-label="新手引導">
+      <p>👋 第一次來嗎？花 30 秒看懂怎麼用《股息神盾》幫自己省健保費與報稅！</p>
+      <div class="welcome-actions">
+        <button class="button button-primary" id="btnWelcomeOpenGuide" type="button" aria-haspopup="dialog">📖 看 30 秒教學</button>
+        <button class="button" id="btnDismissWelcome" type="button">✕ 我懂了</button>
+      </div>
+    </aside>    <ul class="privacy-strip" aria-label="隱私三不安心條">
+      <li>資料僅存本機</li>
+      <li>絕不索取券商帳密</li>
+      <li>純客觀試算，非投顧</li>
+    </ul>
+
+    <div class="hub-switcher" role="group" aria-label="分館切換">
+      <button type="button" id="btnHubStock" class="hub-btn" data-hub="stock" aria-pressed="true">📈 開源｜每日存股雷達</button>
+      <button type="button" id="btnHubDeals" class="hub-btn" data-hub="deals" aria-pressed="false">🔥 節流｜3C 神價撿便宜</button>
+    </div>
+
+    <section id="hub-stock">
+      <section id="liveMarketBoard" class="card section-card" aria-labelledby="liveMarketHeading">
+        <div class="live-board-header">
+          <h2 id="liveMarketHeading">⚡ 今日存股活情報看板</h2>
+          <span id="liveUpdatedBadge" class="badge badge-neutral"></span>
+        </div>
+        <div id="liveHighlights"></div>
+      </section>
+
+    <div class="mode-bar" role="group" aria-label="全站顯示模式" aria-describedby="modeHint">
+      <button class="button" id="btnModeSimple" type="button" data-mode="simple" aria-pressed="true">🌱 一般版（免填複雜數值）</button>
+      <button class="button" id="btnModePro" type="button" data-mode="pro" aria-pressed="false">⚙️ 專業版（全部自訂輸入）</button>
+      <p id="modeHint" role="status">已隱藏複雜術語，只要選股票＋拉張數就能秒懂</p>
+    </div>
+
+    <div class="tab-bar" role="tablist" aria-label="存股工具">
+      <button class="tab-btn active" id="tab-btn-nhi" type="button" role="tab" data-tab="nhi" aria-controls="tab-nhi" aria-selected="true">二代健保速算</button>
+      <button class="tab-btn" id="tab-btn-premium" type="button" role="tab" data-tab="premium" aria-controls="tab-premium" aria-selected="false">ETF 折溢價</button>
+      <button class="tab-btn" id="tab-btn-portfolio" type="button" role="tab" data-tab="portfolio" aria-controls="tab-portfolio" aria-selected="false">跨券商持股</button>
+      <button class="tab-btn" id="tab-btn-tax" type="button" role="tab" data-tab="tax" aria-controls="tab-tax" aria-selected="false">綜所稅試算</button>
+      <button class="tab-btn" id="tab-btn-planner" type="button" role="tab" data-tab="planner" aria-controls="tab-planner" aria-selected="false" tabindex="-1">🚀 加薪與退休 <span class="badge badge-vip">VIP</span></button>
+    </div>
+
+    <section id="tab-nhi" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-nhi">
+      <div class="page-heading">
+        <h1>二代健保速算</h1>
+        <p class="pro-only">試算單次領息的補充保費，掌握實拿金額與安全張數。</p>
+      </div>
+      <details class="beginner-tip">
+        <summary>💡 10 秒白話小教室（為什麼領股息會被扣錢？）</summary>
+        <p>單筆股息中，要計費的金額一到 2 萬元，就會扣 2.11% 的補充健保費。ETF 的配息只有符合規定的部分才計費。選好標的，我們會用內建的配息資料幫你試算。</p>
+      </details>
+      <div class="nhi-layout">
+        <div class="card input-card">
+          <h2 class="pro-only">配息試算條件</h2>
+          <div class="preset-area">
+            <p class="field-label" id="nhiPresetLabel">① 點選你的股票或 ETF</p>
+            <div class="chip-row" id="nhiPresetChips" role="group" aria-labelledby="nhiPresetLabel"></div>
+          </div>
+          <div class="field pro-only">
+            <label for="nhiStockName">股票或 ETF</label>
+            <input id="nhiStockName" type="text" placeholder="輸入代號或名稱" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="nhiSharesInput">② 拉動你有幾張</label>
+            <div class="range-row">
+              <input id="nhiSharesRange" type="range" min="0" max="100" step="0.001" value="1" aria-label="持有張數">
+              <input id="nhiSharesInput" type="number" min="0" step="0.001" value="1" inputmode="decimal" aria-label="持有張數（張）">
+            </div>
+          </div>
+          <div class="form-grid pro-only">
+            <div class="field">
+              <label for="nhiDivInput">單次每股現金股利（元）</label>
+              <input id="nhiDivInput" type="number" min="0" step="any" inputmode="decimal" placeholder="例如 1.05">
+            </div>
+            <div class="field">
+              <label for="nhiStockDivInput">每股股票股利（元，選填）</label>
+              <input id="nhiStockDivInput" type="number" min="0" step="any" inputmode="decimal" placeholder="0">
+            </div>
+          </div>
+          <div class="field pro-only">
+            <label for="nhiRatio54cInput">54C 股利所得占比（%）</label>
+            <div class="range-row">
+              <input id="nhiRatio54cRange" type="range" min="0" max="100" step="0.1" value="100" aria-label="54C 股利所得占比">
+              <input id="nhiRatio54cInput" type="number" min="0" max="100" step="0.1" value="100" inputmode="decimal">
+            </div>
+          </div>
+          <div class="simulation pro-only">
+            <label class="toggle-row" for="nhiSimToggle">
+              <span>法規情境模擬</span>
+              <input id="nhiSimToggle" type="checkbox" role="switch" aria-controls="nhiSimBox">
+            </label>
+            <div id="nhiSimBox" class="simulation-fields" hidden>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="nhiSimRate">模擬費率（%）</label>
+                  <input id="nhiSimRate" type="number" min="0" max="100" step="0.01" value="2.11" inputmode="decimal">
+                </div>
+                <div class="field">
+                  <label for="nhiSimThreshold">模擬門檻（元）</label>
+                  <input id="nhiSimThreshold" type="number" min="0" step="1" value="20000" inputmode="numeric">
+                </div>
+              </div>
+              <label class="check-row" for="nhiSimAnnualMode"><input id="nhiSimAnnualMode" type="checkbox">模擬年度累計模式</label>
+            </div>
+          </div>
+        </div>
+
+        <section id="nhiResultCard" class="card result-card plain-result" aria-labelledby="nhiResultHeading">
+          <div class="card-heading">
+            <h2 id="nhiResultHeading">股息到手有多少？</h2>
+            <span id="nhiStatusBadge" class="badge badge-neutral">待試算</span>
+          </div>
+          <p class="simple-only simulation-note">目前結果套用了專業版的法規模擬設定。</p>
+          <div class="result-hero">
+            <p>預估實拿金額</p>
+            <output id="nhiNetAmount" class="amount" for="nhiSharesInput nhiDivInput nhiRatio54cInput nhiStockDivInput">—</output>
+          </div>
+          <dl class="result-breakdown">
+            <div><dt>單次總股息</dt><dd><output id="nhiTotalDiv" class="amount">—</output></dd></div>
+            <div class="pro-only"><dt>計入 54C 金額</dt><dd><output id="nhiTaxable54c" class="amount">—</output></dd></div>
+            <div><dt>預估扣掉的健保費</dt><dd><output id="nhiFee" class="amount">—</output></dd></div>
+          </dl>
+          <div id="nhiAdviceBox" class="advice-box pro-only" role="status">
+            <strong>安全張數建議</strong>
+            <p>輸入配息條件後顯示估算。</p>
+          </div>
+          <button id="btnQuickAddFromNhi" class="button button-primary pro-only" type="button">＋ 一鍵加入持股</button>
+        </section>
+      </div>
+    </section>
+
+    <section id="tab-premium" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-premium" hidden>
+      <div class="page-heading">
+        <h1>ETF 折溢價紅綠燈</h1>
+        <p id="snapshotMeta" role="status">資料來源為本機示範快照。</p>
+      </div>
+      <details class="beginner-tip">
+        <summary>💡 10 秒看懂什麼是「買貴（溢價）」？</summary>
+        <p>就像一件值 100 元的東西，突然被炒到 104 元。紅燈表示市價比它實際值的錢高不少，先別急著追價。</p>
+      </details>
+      <div class="card section-card">
+        <div class="list-toolbar">
+          <div id="etfFilterBar" class="chip-row" role="group" aria-label="ETF 分類篩選"></div>
+          <div class="field search-field">
+            <label for="etfSearchInput">搜尋 ETF</label>
+            <input id="etfSearchInput" type="search" placeholder="輸入代號或名稱" autocomplete="off">
+          </div>
+        </div>
+        <ul class="legend" aria-label="折溢價燈號圖例">
+          <li><span class="badge badge-green">綠燈</span>折價或接近淨值</li>
+          <li><span class="badge badge-yellow">黃燈</span>留意溢價</li>
+          <li><span class="badge badge-red">紅燈</span>溢價偏高</li>
+        </ul>
+        <div id="etfListContainer" class="data-list" aria-label="ETF 折溢價清單"></div>
+      </div>
+    </section>
+
+    <section id="tab-portfolio" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-portfolio" hidden>
+      <div class="page-heading">
+        <h1>跨券商持股與領息月曆</h1>
+        <p>集中管理各券商持股，查看未來 12 個月的預估配息。</p>
+      </div>
+      <div class="gated-area">
+        <div id="portfolioVipGate" class="vip-gate">
+          <div class="card gate-card">
+            <span class="badge badge-vip">VIP 完整版</span>
+            <h2>解鎖跨券商持股</h2>
+            <p>管理持股、查看領息月曆，並匯出本機備份。</p>
+            <div class="action-row">
+              <button class="button button-vip" type="button" data-open-vip aria-haspopup="dialog">💎 升級 VIP</button>
+              <button class="button" type="button" data-demo-unlock>一鍵體驗解鎖</button>
+            </div>
+          </div>
+        </div>
+        <div class="gated-content">
+          <dl class="kpi-grid">
+            <div class="card kpi"><dt>持股總市值</dt><dd id="kpiTotalValue" class="amount">—</dd></div>
+            <div class="card kpi"><dt>預估年度股息</dt><dd id="kpiAnnualDiv" class="amount">—</dd></div>
+            <div class="card kpi"><dt>平均殖利率</dt><dd id="kpiAvgYield" class="amount">—</dd></div>
+            <div class="card kpi"><dt>預估年度補充保費</dt><dd id="kpiAnnualNhi" class="amount">—</dd></div>
+          </dl>
+          <div class="card section-card">
+            <div class="card-heading">
+              <h2>12 個月領息月曆</h2>
+              <div class="action-row">
+                <button id="btnLoadDemo" class="button" type="button">載入示範</button>
+                <button id="btnOpenAddHolding" class="button button-primary" type="button" aria-haspopup="dialog">＋ 新增持股</button>
+                <button id="btnOpenBackup" class="button" type="button" aria-haspopup="dialog">匯入／備份</button>
+                <button id="btnClearHoldings" class="button button-danger" type="button">清空持股</button>
+              </div>
+            </div>
+            <div id="monthlyCalendar" class="calendar-grid" aria-label="12 個月領息月曆"></div>
+          </div>
+          <div class="card section-card">
+            <h2>持股清單</h2>
+            <div id="holdingsList" class="data-list"></div>
+          </div>
+          <section id="icsCalendarSection" class="card section-card">
+            <h2>📆 除息／領錢日倒數 ＋ 一鍵匯入手機行事曆</h2>
+            <div id="icsEventPreview" aria-live="polite">即將除息／發息日期將顯示於此。</div>
+            <button id="btnDownloadIcs" class="button button-primary" type="button">📲 一鍵匯入 iPhone / Google 手機行事曆 (.ics)</button>
+          </section>
+          <section id="rebalanceSection" class="card section-card">
+            <h2>⚖️ 發薪日智慧分錢買股小幫手</h2>
+            <div class="field">
+              <label for="rebalanceBudgetInput">每月投入預算（元）</label>
+              <div class="range-row">
+                <input id="rebalanceBudgetRange" type="range" min="0" max="100000" value="10000" step="100" aria-label="每月投入預算（元）">
+                <input id="rebalanceBudgetInput" type="number" min="0" max="100000" value="10000" step="100" inputmode="numeric">
+              </div>
+            </div>
+            <div class="field">
+              <label for="rebalanceMode">分配策略</label>
+              <select id="rebalanceMode">
+                <option value="equal">平均分配</option>
+                <option value="proportional">依現有持股比例</option>
+                <option value="smallest">補齊最少標的</option>
+              </select>
+            </div>
+            <div id="rebalanceResult" aria-live="polite"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-tax" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-tax" hidden>
+      <details class="beginner-tip">
+        <summary>💡 10 秒白話看懂：報稅怎麼多省錢？</summary>
+        <p>台灣報稅時股利有「合併計算（可折抵稅金）」跟「分開計算（固定 28%）」兩種按鈕，系統直接幫你比完，告訴你明年 5 月選哪一個最省錢！</p>
+      </details>
+      <div class="page-heading">
+        <h1>2026 綜所稅省稅試算</h1>
+        <p class="pro-only">比較股利合併計稅與分開計稅的預估結果。</p>
+        <p class="simple-only">不用懂 8.5% 或 28%。先用大概年薪扣掉免稅額與扣除額，快選最接近的金額，再填一年要報稅的股息，就能看哪種報法省得多。</p>
+      </div>
+      <div class="gated-area">
+        <div id="taxVipGate" class="vip-gate">
+          <div class="card gate-card">
+            <span class="badge badge-vip">VIP 完整版</span>
+            <h2>解鎖綜所稅試算</h2>
+            <p>帶入持股的預估 54C 股利，並排比較兩種計稅方式。</p>
+            <div class="action-row">
+              <button class="button button-vip" type="button" data-open-vip aria-haspopup="dialog">💎 升級 VIP</button>
+              <button class="button" type="button" data-demo-unlock>一鍵體驗解鎖</button>
+            </div>
+          </div>
+        </div>
+        <div class="gated-content">
+          <div class="card section-card tax-fields">
+            <h2>綜所稅試算條件</h2>
+            <div id="taxSalaryTiers" class="salary-tier-grid" role="group" aria-label="依年薪快速選擇">
+              <button class="salary-tier-btn" type="button" data-net="300000" aria-pressed="false">🐣 小資族（年薪 80 萬以下）</button>
+              <button class="salary-tier-btn" type="button" data-net="900000" aria-pressed="true">💼 上班族（年薪 80～150 萬）</button>
+              <button class="salary-tier-btn" type="button" data-net="1800000" aria-pressed="false">🚀 主管高薪（年薪 150～300 萬）</button>
+              <button class="salary-tier-btn" type="button" data-net="3500000" aria-pressed="false">👑 高所得（年薪 300 萬以上）</button>
+            </div>
+            <p id="taxSimpleSummary" class="mode-hint"></p>
+            <div class="field">
+              <label for="taxNetIncomeInput" class="pro-only">綜合所得淨額（元，不含股利）</label>
+              <p class="field-label simple-only">選一年扣除免稅額與扣除額後的收入（先不算股息）</p>
+              <div class="pro-only">
+                <div class="range-row">
+                <input id="taxNetIncomeRange" type="range" min="0" max="10000000" step="10000" value="600000" aria-label="綜合所得淨額">
+                <input id="taxNetIncomeInput" type="number" min="0" step="1" value="600000" inputmode="numeric">
+                </div>
+                <div class="chip-row" role="group" aria-label="常見所得淨額快選">
+                  <button class="button chip tax-quick-btn" type="button" data-income="400000">40 萬</button>
+                  <button class="button chip tax-quick-btn" type="button" data-income="600000">60 萬</button>
+                  <button class="button chip tax-quick-btn" type="button" data-income="1000000">100 萬</button>
+                  <button class="button chip tax-quick-btn" type="button" data-income="1500000">150 萬</button>
+                </div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="taxDividendInput">一年要報稅的股息（元）</label>
+              <div class="input-action pro-only">
+                <input id="taxDividendInput" type="number" min="0" step="1" inputmode="numeric" placeholder="0">
+                <button id="btnSyncPortfolioDiv" class="button pro-only" type="button">帶入持股 54C 股利</button>
+              </div>
+            </div>
+          </div>
+          <div id="taxCompareContainer" class="compare-grid" aria-label="合併與分開計稅結果" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+    <section id="tab-planner" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-planner" hidden>
+      <div class="page-heading"><h1>加薪與退休</h1></div>
+      <div class="gated-area">
+        <div id="plannerVipGate" class="vip-gate">
+          <div class="card gate-card">
+            <span class="badge badge-vip">VIP 完整版</span>
+            <h2>解鎖加薪與退休工具</h2>
+            <p>規劃月月領息組合，試算存股複利進度。</p>
+            <div class="action-row">
+              <button class="button button-vip" type="button" data-open-vip aria-haspopup="dialog">💎 升級 VIP</button>
+              <button class="button" type="button" data-demo-unlock>一鍵體驗解鎖</button>
+            </div>
+          </div>
+        </div>
+        <div class="gated-content" inert>
+          <section class="card section-card">
+            <h2>🎯 月月領息加薪組隊器</h2>
+            <div class="field">
+              <label for="goalMonthlyInput">目標每月領息（元）</label>
+              <div class="range-row">
+                <input id="goalMonthlyRange" type="range" min="3000" max="50000" value="10000" step="100" aria-label="目標每月領息（元）">
+                <input id="goalMonthlyInput" type="number" min="3000" max="50000" value="10000" step="100" inputmode="numeric">
+              </div>
+            </div>
+            <div class="field">
+              <label for="goalStyleSelect">組隊風格</label>
+              <select id="goalStyleSelect">
+                <option value="classic">經典高股息月月領 0056+00878+00919</option>
+                <option value="growth">成長兼領息 0050+00878+00713</option>
+                <option value="stable">穩健季配分散組合</option>
+              </select>
+            </div>
+            <div id="goalTeamResult" class="card section-card" aria-live="polite">
+              <dl class="data-list">
+                <div><dt>所需總本金</dt><dd>—</dd></div>
+                <div><dt>各檔張數</dt><dd>—</dd></div>
+                <div><dt>分散前／後預估二代健保補充保費</dt><dd>—</dd></div>
+                <div><dt>分散後省下多少二代健保費</dt><dd>—</dd></div>
+              </dl>
+            </div>
+            <button id="btnApplyGoalTeam" class="button button-primary" type="button">一鍵把這組加進我的持股試算</button>
+          </section>
+          <section class="card section-card">
+            <h2>📈 存股複利起飛進度地圖</h2>
+            <div id="compoundPresetBtns" class="preset-scenario-grid" role="group" aria-label="選擇複利情境">
+              <button class="compound-preset-btn" type="button" data-scenario="small" aria-pressed="false">🌱 小資起步（月存 $5,000）</button>
+              <button class="compound-preset-btn" type="button" data-scenario="office" aria-pressed="true">💼 穩健上班族（月存 $15,000）</button>
+              <button class="compound-preset-btn" type="button" data-scenario="fire" aria-pressed="false">🔥 加速退休（月存 $30,000）</button>
+            </div>
+            <div class="field pro-only">
+              <label for="compoundInitInput">目前本金（元）</label>
+              <input id="compoundInitInput" type="number" min="0" value="0" step="1">
+            </div>
+            <div class="field">
+              <label for="compoundMonthlyInput">每月定期投入（元）</label>
+              <div class="range-row">
+                <input id="compoundMonthlyRange" type="range" min="0" max="100000" value="10000" step="100" aria-label="每月定期投入（元）">
+                <input id="compoundMonthlyInput" type="number" min="0" max="100000" value="10000" step="100" inputmode="numeric">
+              </div>
+            </div>
+            <div class="field pro-only">
+              <label for="compoundYearsInput">投入年數（年）</label>
+              <div class="range-row">
+                <input id="compoundYearsRange" type="range" min="1" max="50" value="20" step="1" aria-label="投入年數（年）">
+                <input id="compoundYearsInput" type="number" min="1" max="50" value="20" step="1" inputmode="numeric">
+              </div>
+            </div>
+            <div class="field pro-only">
+              <label for="compoundYieldInput">預估年化殖利率（%）</label>
+              <input id="compoundYieldInput" type="number" min="0" value="5" step="0.1">
+            </div>
+            <label class="check-row pro-only" for="compoundReinvestCheck">
+              <input id="compoundReinvestCheck" type="checkbox" checked>
+              股息再投入
+            </label>
+            <div class="field pro-only">
+              <label for="compoundSalaryInput">目標月薪參考（元）</label>
+              <input id="compoundSalaryInput" type="number" min="0" value="50000" step="1">
+            </div>
+            <div id="compoundChartContainer" role="region" aria-label="存股複利進度圖"></div>
+            <div id="compoundMilestones" class="data-list" role="region" aria-label="生活里程碑"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+    </section>
+
+    <section id="hub-deals" aria-labelledby="dealsHeading" hidden>
+      <div class="page-heading">
+        <h2 id="dealsHeading">🔥 節流｜3C 神價撿便宜</h2>
+        <span id="dealsUpdatedBadge" class="badge badge-neutral"></span>
+      </div>
+
+      <div id="dealsCategoryBar" role="group" aria-label="優惠分類">
+        <button type="button" class="button" data-category="all" aria-pressed="true">全部</button>
+        <button type="button" class="button" data-category="手機平板" aria-pressed="false">手機平板</button>
+        <button type="button" class="button" data-category="電腦螢幕" aria-pressed="false">電腦螢幕</button>
+        <button type="button" class="button" data-category="耳機穿戴" aria-pressed="false">耳機穿戴</button>
+        <button type="button" class="button" data-category="家電日用" aria-pressed="false">家電日用</button>
+      </div>
+      <button type="button" class="button" id="btnDealsHistoricOnly" aria-pressed="false">🏆 只看破歷史低價</button>
+      <label for="dealsSortSelect">排序</label>
+      <select id="dealsSortSelect">
+        <option value="saving">省最多</option>
+        <option value="discount">折扣最大</option>
+        <option value="latest">最新上架</option>
+      </select>
+      <label for="dealsSearchInput">搜尋優惠</label>
+      <input type="search" id="dealsSearchInput">
+
+      <div id="dealsListContainer"></div>
+
+      <details class="beginner-tip">
+        <summary>🛠️ 站長 10 秒試上架工具</summary>
+        <label for="newDealTitle">商品名稱</label>
+        <input type="text" id="newDealTitle">
+        <label for="newDealCategory">分類</label>
+        <select id="newDealCategory">
+          <option value="手機平板">手機平板</option>
+          <option value="電腦螢幕">電腦螢幕</option>
+          <option value="耳機穿戴">耳機穿戴</option>
+          <option value="家電日用">家電日用</option>
+        </select>
+        <label for="newDealStore">賣場</label>
+        <input type="text" id="newDealStore">
+        <label for="newDealOrig">原價</label>
+        <input type="number" id="newDealOrig" min="0">
+        <label for="newDealPrice">優惠價</label>
+        <input type="number" id="newDealPrice" min="0">
+        <label for="newDealTip">優惠提示</label>
+        <input type="text" id="newDealTip">
+        <label for="newDealUrl">商品連結</label>
+        <input type="url" id="newDealUrl">
+        <button type="button" class="button button-primary" id="btnAddLocalDeal">試上架</button>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <div>
+        <p class="footer-title">股息神盾 <span class="badge badge-neutral">適用 2026 現行法規</span></p>
+        <p>資料僅存本機 · 不索取券商或銀行帳密 · 不接下單權限</p>
+        <p>試算與示範資料僅供參考，不構成投資建議、買賣勸誘或報酬保證。投資決策與風險由使用者自行承擔。</p>
+      </div>
+      <button id="btnLineSupport" class="button" type="button">LINE 官方帳號 1 對 1 售後客服（示範）</button>
+    </div>
+  </footer>
+
+  <div id="modalChangelog" class="modal-backdrop" hidden>
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="changelogTitle">
+      <div class="modal-heading">
+        <h2 id="changelogTitle">更新紀錄</h2>
+        <button class="button modal-close" type="button" data-close-modal="modalChangelog" aria-label="關閉更新紀錄">×</button>
+      </div>
+      <ul id="changelogList" class="data-list"></ul>
+    </section>
+  </div>
+
+  <div id="modalGuide" class="modal-backdrop" hidden>
+    <section class="modal-card guide-modal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+      <div class="modal-heading"><h2 id="guideTitle">📖 30 秒快速上手教學（小白專用）</h2><button class="button modal-close" type="button" data-close-modal="modalGuide" aria-label="關閉使用教學">×</button></div>
+      <div class="guide-steps">
+        <article class="guide-card"><span class="guide-number">步驟 1｜免費</span><h3>算會不會被扣健保費</h3><p>只要選股票＋拉張數，3 秒看綠燈免扣或紅燈省錢建議！</p><button class="button guide-jump-btn" type="button" data-jump-tab="nhi">👉 帶我去試算</button></article>
+        <article class="guide-card"><span class="guide-number">步驟 2｜免費</span><h3>買前先看紅綠燈防買貴</h3><p>紅燈代表現在買太貴別追高，綠燈代表價格合理。</p><button class="button guide-jump-btn" type="button" data-jump-tab="premium">👉 帶我去看紅綠燈</button></article>
+        <article class="guide-card"><span class="guide-number">步驟 3｜VIP</span><h3>管好跨券商持股＋手機領錢提醒</h3><p>新增持股只要選股票＋填張數，還能一鍵把領錢日存進 iPhone/Google 行事曆！</p><button class="button guide-jump-btn" type="button" data-jump-tab="portfolio">👉 帶我去領息月曆</button></article>
+        <article class="guide-card"><span class="guide-number">步驟 4｜VIP</span><h3>報稅省錢＋加薪退休規劃</h3><p>點一下年薪等級就知怎麼報稅最省，還能用懶人劇本看幾年靠股息加薪！</p><div class="guide-jumps"><button class="button guide-jump-btn" type="button" data-jump-tab="tax">👉 帶我去報稅試算</button><button class="button guide-jump-btn" type="button" data-jump-tab="planner">👉 去加薪規劃</button></div></article>
+      </div>
+      <section class="guide-faq" aria-labelledby="guideFaqTitle"><h3 id="guideFaqTitle">🛡️ 新手最常問 3 件事</h3><ol><li>在公司怕被同事看到金額？點右上角 👁️ 一鍵遮蔽。</li><li>換手機資料怎麼辦？在持股頁按備份下載存進自己手機。</li><li>買 VIP 通行證到期會偷扣款嗎？絕對不會，到期自動回免費版！</li></ol></section>
+    </section>
+  </div>
+  <div id="modalVip" class="modal-backdrop" hidden>
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="vipTitle">
+      <div class="modal-heading">
+        <h2 id="vipTitle">💎 股息神盾 VIP 通行證</h2>
+        <button class="button modal-close" type="button" data-close-modal="modalVip" aria-label="關閉 VIP 視窗">×</button>
+      </div>
+      <div class="pricing-grid" role="radiogroup" aria-label="VIP 通行證方案">
+        <label class="card" data-plan="30d">
+          <input type="radio" name="vipPlan" value="30d">
+          <span>30 天體驗通行證 <strong class="amount">NT$ 99</strong></span>
+        </label>
+        <label class="card" data-plan="90d">
+          <input type="radio" name="vipPlan" value="90d">
+          <span>90 天（3 個月）通行證 <strong class="amount">NT$ 199</strong></span>
+        </label>
+        <label class="card" data-plan="365d">
+          <input type="radio" name="vipPlan" value="365d" checked>
+          <span>⭐ 1 年超值通行證 <strong class="amount">NT$ 399</strong><br><small>平均一天 $1.1</small></span>
+        </label>
+      </div>
+      <p><strong>單次付款・到期不自動扣款・絕不偷刷卡</strong></p>
+      <p class="muted">到期自動轉免費版。下方為模擬開通流程。</p>
+      <table class="vip-table">
+        <thead><tr><th scope="col">功能</th><th scope="col">免費版</th><th scope="col">VIP 完整版</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">二代健保速算</th><td>包含</td><td>包含</td></tr>
+          <tr><th scope="row">ETF 折溢價紅綠燈</th><td>包含</td><td>包含</td></tr>
+          <tr><th scope="row">跨券商持股、領息月曆與備份</th><td>—</td><td>包含</td></tr>
+          <tr><th scope="row">報稅省錢：綜所稅與股利計稅比較</th><td>—</td><td>包含</td></tr>
+          <tr><th scope="row">月月領息組隊</th><td>—</td><td>包含</td></tr>
+          <tr><th scope="row">手機行事曆匯出</th><td>—</td><td>包含</td></tr>
+          <tr><th scope="row">複利起飛地圖</th><td>—</td><td>包含</td></tr>
+          <tr><th scope="row">發薪日智慧分錢</th><td>—</td><td>包含</td></tr>
+        </tbody>
+      </table>
+      <label class="check-row consent" for="vipAgreeCheckbox">
+        <input id="vipAgreeCheckbox" type="checkbox">
+        <span>我已閱讀事前告知，並同意於購買後立即提供符合規定的數位內容，排除通訊交易 7 日解除權。</span>
+      </label>
+      <div class="field">
+        <label for="vipEmailInput">Email（模擬驗證）</label>
+        <div class="input-action">
+          <input id="vipEmailInput" type="email" placeholder="name@example.com" autocomplete="email">
+          <button id="btnSendMockOtp" class="button" type="button">取得模擬驗證碼</button>
+        </div>
+      </div>
+      <div id="vipOtpBox" class="field" hidden>
+        <label for="vipOtpInput">6 位數模擬驗證碼</label>
+        <div class="input-action">
+          <input id="vipOtpInput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}">
+          <button id="btnVerifyMockOtp" class="button button-primary" type="button">驗證並解鎖</button>
+        </div>
+      </div>
+      <button id="btnInstantDemoUnlock" class="button button-vip" type="button">一鍵測試解鎖</button>
+    </section>
+  </div>
+
+  <div id="modalAddHolding" class="modal-backdrop" hidden>
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="addHoldingTitle">
+      <div class="modal-heading">
+        <h2 id="addHoldingTitle">新增持股</h2>
+        <button class="button modal-close" type="button" data-close-modal="modalAddHolding" aria-label="關閉新增持股視窗">×</button>
+      </div>
+      <div class="form-grid">
+        <div class="field pro-only">
+          <label for="holdingBroker">券商</label>
+          <select id="holdingBroker">
+            <option value="">請選擇券商</option>
+            <option>元大證券</option><option>凱基證券</option><option>富邦證券</option>
+            <option>國泰證券</option><option>永豐金證券</option><option>群益金鼎證券</option>
+            <option>元富證券</option><option>兆豐證券</option><option>統一證券</option><option>其他券商</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="holdingPresetSelect">快速帶入預設股</label>
+          <select id="holdingPresetSelect"><option value="">手動輸入</option></select>
+        </div>
+        <div class="field pro-only"><label for="holdingCode">代號</label><input id="holdingCode" type="text" placeholder="例如 0050" autocomplete="off"></div>
+        <div class="field pro-only"><label for="holdingName">名稱</label><input id="holdingName" type="text" placeholder="例如 元大台灣50"></div>
+        <div class="field"><label for="holdingShares">張數</label><input id="holdingShares" type="number" min="0" step="0.001" inputmode="decimal"></div>
+        <div class="field pro-only"><label for="holdingPrice">每股市價（元）</label><input id="holdingPrice" type="number" min="0" step="any" inputmode="decimal"></div>
+        <div class="field pro-only"><label for="holdingDiv">單次每股配息（元）</label><input id="holdingDiv" type="number" min="0" step="any" inputmode="decimal"></div>
+        <div class="field pro-only"><label for="holdingRatio54c">54C 股利所得占比（%）</label><input id="holdingRatio54c" type="number" min="0" max="100" step="0.1" value="100" inputmode="decimal"></div>
+      </div>
+      <p id="holdingAutoPreview" class="mode-hint"></p>
+      <fieldset class="months-field pro-only">
+        <legend>發放月份（可複選）</legend>
+        <div id="holdingMonthsGroup" class="months-grid">
+          <label class="check-row"><input type="checkbox" name="holdingMonths" value="1">1 月</label>
+          <label class="check-row"><input type="checkbox" name="holdingMonths" value="2">2 月</label>
+          <label class="check-row"><input type="checkbox" name="holdingMonths" value="3">3 月</label>
+          <label class="check-row"><input type="checkbox" name="holdingMonths" value="4">4 月</label>
+          <label class="check-row"><input type="checkbox" name="holdingMonths" value="5">5 月</label>
+          <label class="check-row"><input type="checkbox" name="holdingMonths" value="6">6 月</label>
+          <label class="check-row"><input type="checkbox" name="holdingMonths" value="7">7 月</label>
+          <label class="check-row"><input type="checkbox" name="holdingMonths" value="8">8 月</label>
+          <label class="check-row"><input type="checkbox" name="holdingMonths" value="9">9 月</label>
+          <label class="check-row"><input type="checkbox" name="holdingMonths" value="10">10 月</label>
+          <label class="check-row"><input type="checkbox" name="holdingMonths" value="11">11 月</label>
+          <label class="check-row"><input type="checkbox" name="holdingMonths" value="12">12 月</label>
+        </div>
+      </fieldset>
+      <button id="btnSaveHolding" class="button button-primary" type="button">儲存持股</button>
+    </section>
+  </div>
+
+  <div id="modalBackup" class="modal-backdrop" hidden>
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="backupTitle">
+      <div class="modal-heading">
+        <h2 id="backupTitle">持股備份與還原</h2>
+        <button class="button modal-close" type="button" data-close-modal="modalBackup" aria-label="關閉備份視窗">×</button>
+      </div>
+      <div class="action-row">
+        <button id="btnExportBackup" class="button button-primary" type="button">下載 JSON 備份</button>
+        <button id="btnCopyBackupText" class="button" type="button">複製純文字備份</button>
+      </div>
+      <div class="field">
+        <label for="inputImportBackup">匯入 JSON 備份檔</label>
+        <input id="inputImportBackup" type="file" accept=".json,application/json">
+      </div>
+    </section>
+  </div>
+
+  <script src="data/tax-rules-2026.js"></script>
+  <script src="data/etf-presets.js"></script>
+  <script src="data/live-market.js"></script>
+  <script src="data/deals-3c.js"></script>
+  <script src="app.js"></script>
+  <script src="vip-tools.js"></script>
+  <script src="deals-3c.js"></script>
+  <script>
+    (() => {
+      const buttons = document.querySelectorAll(".mode-bar button[data-mode]");
+      const hint = document.getElementById("modeHint");
+      const simpleHint = hint.textContent;
+      const presets = document.getElementById("nhiPresetChips");
+
+      presets.addEventListener("click", (event) => {
+        const selected = event.target.closest("button");
+        if (!selected) return;
+        presets.querySelectorAll("button").forEach((choice) => {
+          choice.setAttribute("aria-pressed", String(choice === selected));
+        });
+      });
+
+      buttons.forEach((button) => button.addEventListener("click", () => {
+        const simple = button.dataset.mode === "simple";
+        document.body.classList.toggle("mode-simple", simple);
+        document.body.classList.toggle("mode-pro", !simple);
+        buttons.forEach((choice) => choice.setAttribute("aria-pressed", String(choice === button)));
+        hint.textContent = simple ? simpleHint : "可自訂配息、54C 股利所得占比及法規模擬參數";
+      }));
+    })();
+  </script>
+</body>
+</html>
