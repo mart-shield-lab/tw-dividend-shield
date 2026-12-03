@@ -150,14 +150,21 @@
   let category = "all";
   let historicOnly = false;
 
+  const isShopOffer = (deal) => deal.isShopOffer || !(deal.dealPrice > 0);
   const saving = (deal) => deal.originalPrice - deal.dealPrice;
   const priceRatio = (deal) => deal.dealPrice / deal.originalPrice;
+  const comparePrice = (compare) => (a, b) => {
+    const aIsShop = isShopOffer(a);
+    const bIsShop = isShopOffer(b);
+    if (aIsShop || bIsShop) return Number(Boolean(aIsShop)) - Number(Boolean(bIsShop));
+    return compare(a, b);
+  };
   const timestamp = (deal) => Date.parse(String(deal.postedAt).replace(" ", "T").replace(
     /^(\d{4}-\d\d-\d\dT\d\d:\d\d)$/, "$1:00+08:00"
   )) || 0;
   const comparators = {
-    saving: (a, b) => saving(b) - saving(a),
-    discount: (a, b) => priceRatio(a) - priceRatio(b),
+    saving: comparePrice((a, b) => saving(b) - saving(a)),
+    discount: comparePrice((a, b) => priceRatio(a) - priceRatio(b)),
     latest: (a, b) => timestamp(b) - timestamp(a),
   };
 
@@ -169,6 +176,7 @@
       return null;
     }
     if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) return null;
+    if (url.hostname === "s.shopee.tw") return url.href;
     const config = app.AFFILIATE_CONFIG || {};
     const markets = [
       ["shopee.tw", "shopeeId", "affiliate_id"],
@@ -214,12 +222,17 @@
       element("span", deal.store, "badge badge-neutral"));
     if (deal.isHistoricLow) tags.append(element("span", "🏆 破歷史低價", "historic-badge"));
     const prices = element("div", null, "action-row");
-    prices.append(
-      element("del", money(deal.originalPrice), "original-price"),
-      element("strong", money(deal.dealPrice), "deal-price"),
-      element("span", "現省 " + money(saving(deal)), "saving-badge"),
-      element("span", format.format(priceRatio(deal) * 10) + " 折", "badge badge-neutral")
-    );
+    const shopOffer = isShopOffer(deal);
+    if (shopOffer) {
+      prices.append(element("span", "🏷️ 嚴選特賣專館・進館領券省更多", "saving-badge"));
+    } else {
+      prices.append(
+        element("del", money(deal.originalPrice), "original-price"),
+        element("strong", money(deal.dealPrice), "deal-price"),
+        element("span", "現省 " + money(saving(deal)), "saving-badge"),
+        element("span", format.format(priceRatio(deal) * 10) + " 折", "badge badge-neutral")
+      );
+    }
     card.append(tags, element("h3", deal.title), prices);
     if (deal.couponTip) card.append(element("p", deal.couponTip, "coupon-tip"));
     if (deal.whyWorthIt) card.append(element("p", deal.whyWorthIt));
@@ -231,7 +244,8 @@
     copy.addEventListener("click", async () => {
       try {
         await copyText([
-          deal.title, "神價 " + money(deal.dealPrice), deal.couponTip, deal.whyWorthIt, url,
+          deal.title, shopOffer ? "" : "神價 " + money(deal.dealPrice),
+          deal.couponTip, deal.whyWorthIt, url,
         ].filter(Boolean).join("\n"));
         copy.textContent = "已複製攻略";
       } catch {
