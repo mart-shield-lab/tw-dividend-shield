@@ -463,7 +463,14 @@ input[type="checkbox"] { width: 1.18rem; height: 1.18rem; margin: 0; flex: none;
   background: var(--surface);
 }
 .data-list > *, .compare-grid > *, .calendar-grid > * { display: grid; align-content: start; gap: .45rem; }
-#etfListContainer > * { background: var(--subtle); }
+#etfListContainer { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+#etfListContainer > * { background: var(--subtle); overflow: hidden; min-width: 0; }
+#etfListContainer .badge { white-space: normal; line-height: 1.45; max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
+#etfListContainer dl > div { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; font-size: .9rem; }
+#etfListContainer :is(h3, dt, dd) { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 36rem) {
+  #etfListContainer { grid-template-columns: minmax(0, 1fr); }
+}
 #holdingsList > * { background: var(--subtle); }
 .data-list :is(dt, .muted), .calendar-grid :is(dt, .muted), .compare-grid dt { font-size: .8rem; }
 .data-list dl, .compare-grid dl { display: grid; gap: .4rem; }
@@ -563,7 +570,7 @@ input[type="checkbox"] { width: 1.18rem; height: 1.18rem; margin: 0; flex: none;
 /* 平板與桌機 */
 @media (min-width: 36rem) {
   .tab-bar, .kpi-grid, .calendar-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .form-grid, .compare-grid, #etfListContainer { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .form-grid, .compare-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .input-action { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
   .list-toolbar { grid-template-columns: minmax(0, 1fr) minmax(10rem, 15rem); align-items: end; }
 }
@@ -573,7 +580,6 @@ input[type="checkbox"] { width: 1.18rem; height: 1.18rem; margin: 0; flex: none;
   .footer-inner > .button { flex: none; }
   .main-content { padding-block-start: 1.5rem; }
   .nhi-layout { grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); align-items: start; }
-  #etfListContainer { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .calendar-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 @media (min-width: 64rem) {

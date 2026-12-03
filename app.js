@@ -488,9 +488,13 @@
     });
     const cards = etfs.filter((item) => (!category || item.category === category) &&
       (item.code + " " + item.name).toLowerCase().includes(query)).map((item) => {
-      const premium = (item.price - item.nav) / item.nav * 100;
-      const comparison = Math.round(premium * 1e10) / 1e10;
-      const [label, color, plainLabel] = comparison > 2.5
+      const navPending = window.APP_DATA.LIVE_MARKET &&
+        Object.keys(window.APP_DATA.LIVE_MARKET.quotes || {}).length > 0 && !item.navSynced;
+      const premium = navPending ? null : (item.price - item.nav) / item.nav * 100;
+      const comparison = navPending ? null : Math.round(premium * 1e10) / 1e10;
+      const [label, color, plainLabel] = navPending
+        ? ["📊 今日真實收盤價（官方淨值待盤中同步）", "neutral", "📊 今日真實收盤價（官方淨值待盤中同步）"]
+        : comparison > 2.5
         ? ["紅燈", "red", "🔴 現在買太貴（貴約 " + percent(premium) + "，別急著追！）"]
         : comparison >= 1 ? ["黃燈", "yellow", "🟡 稍微貴一點（貴約 " + percent(premium) + "）"]
           : ["綠燈", "green", "🟢 價格合理（沒買貴）"];
@@ -504,9 +508,9 @@
       const entries = [["每股市價", amount(item.price)]];
       if (!simple) {
         actions.append(button("加入持股", () => openHolding(item)));
-        entries.push(["每股淨值", amount(item.nav)],
-          ["折溢價", (premium > 0 ? "+" : "") + percent(premium)],
-          ["54C 占比", percent(item.ratio54C * 100)]);
+        entries.push(["每股淨值", amount(item.nav)]);
+        if (!navPending) entries.push(["折溢價", (premium > 0 ? "+" : "") + percent(premium)]);
+        entries.push(["54C 占比", percent(item.ratio54C * 100)]);
       }
       card.append(heading, node("p", simple ? item.freq : item.category + " · " + item.freq, "muted"),
         details(entries), actions);
