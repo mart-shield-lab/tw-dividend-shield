@@ -6,15 +6,34 @@ const endpoints = [
   ["證交所除權息預告", "https://openapi.twse.com.tw/v1/exchangeReport/TWT48U_ALL"],
 ];
 
-async function fetchRows(url) {
+async function fetchJson(url) {
   const response = await fetch(url, {
     signal: AbortSignal.timeout(15_000),
     headers: { "User-Agent": "TW-Dividend-Shield/1.0 (public market data updater)" },
   });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  const rows = await response.json();
+  return response.json();
+}
+
+async function fetchRows(url) {
+  const rows = await fetchJson(url);
   if (!Array.isArray(rows)) throw new Error("資料格式異常");
   return rows;
+}
+
+async function fetchEtfNav() {
+  const data = await fetchJson("https://mis.twse.com.tw/stock/data/all_etf.txt");
+  if (!Array.isArray(data?.a1)) throw new Error("資料格式異常");
+  const navByCode = new Map();
+  for (const issuer of data.a1) {
+    if (!Array.isArray(issuer?.msgArray)) continue;
+    for (const row of issuer.msgArray) {
+      const code = String(row?.a ?? "").trim();
+      const nav = marketNumber(row?.f);
+      if (code && nav > 0) navByCode.set(code, nav);
+    }
+  }
+  return navByCode;
 }
 
 function marketNumber(value) {
@@ -38,7 +57,11 @@ async function main() {
   const codes = new Set(Array.from(presets.matchAll(/^\s*code:\s*["']([\dA-Z]+)["']/gm), match => match[1]));
   if (!codes.size) throw new Error("找不到追蹤標的代號");
 
-  const results = await Promise.allSettled(endpoints.map(([, url]) => fetchRows(url)));
+  const results = await Promise.allSettled([
+    ...endpoints.map(([, url]) => fetchRows(url)),
+    fetchEtfNav(),
+  ]);
+  const navResult = results.pop();
   const sources = [];
   const [twse, tpex, dividends] = results.map((result, index) => {
     const [label] = endpoints[index];
@@ -62,6 +85,18 @@ async function main() {
   const quoteCount = Object.keys(quotes).length;
   if (!quoteCount) throw new Error("這次沒有取得有效收盤價，已保留原有行情資料");
 
+  if (navResult.status === "fulfilled") {
+    let hasNav = false;
+    for (const [code, nav] of navResult.value) {
+      if (!codes.has(code)) continue;
+      (quotes[code] ??= {}).nav = nav;
+      hasNav = true;
+    }
+    if (hasNav) sources.push("證交所 ETF 預估淨值");
+  } else {
+    console.warn(`證交所 ETF 預估淨值暫時無法取得（${navResult.reason.message}）。`);
+  }
+
   const now = new Date();
   const today = new Date(now.getTime() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10);
   const upcomingExDiv = [];
@@ -78,14 +113,19 @@ async function main() {
   const output = `window.APP_DATA = window.APP_DATA || {};
 window.APP_DATA.LIVE_MARKET = ${JSON.stringify(market, null, 2)};
 
-// 頁面先載入 PRESETS，再套用官方收盤價。
+// 頁面先載入 PRESETS，再套用官方收盤價與 ETF 淨值。
 (function () {
   const { PRESETS, LIVE_MARKET } = window.APP_DATA;
   if (!Array.isArray(PRESETS)) return;
   for (const preset of PRESETS) {
     if (!preset || !Object.prototype.hasOwnProperty.call(LIVE_MARKET.quotes, preset.code)) continue;
-    const price = LIVE_MARKET.quotes[preset.code].price;
+    const quote = LIVE_MARKET.quotes[preset.code];
+    const { price } = quote;
     if (Number.isFinite(price) && price > 0) preset.price = price;
+    if (Number.isFinite(quote.nav) && quote.nav > 0) {
+      preset.nav = quote.nav;
+      preset.navSynced = true;
+    }
   }
 })();
 `;

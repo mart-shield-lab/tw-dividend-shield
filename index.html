@@ -13,6 +13,15 @@
     .pricing-grid label { display: flex; align-items: flex-start; gap: .5rem; padding: .75rem; border: 1px solid currentColor; cursor: pointer; }
     .pricing-grid label:has(input:checked) { outline: 2px solid currentColor; outline-offset: -2px; }
     .pricing-grid input[type="radio"] { width: auto; flex: none; }
+    .top-status { margin-block: .35rem; font-size: .875rem; }
+    .top-status summary, #liveMarketBoard summary { cursor: pointer; }
+    .top-status summary { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    #welcomeBanner { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin-block-start: .25rem; }
+    #welcomeBanner .button { min-height: 2rem; padding: .25rem .55rem; }
+    #liveMarketBoard { padding: .55rem .85rem; }
+    #liveMarketHeading { display: inline; font-weight: 750; }
+    #liveMarketBoard[open] #liveHighlights { margin-block-start: .55rem; }
+    .pk-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .75rem; }
   </style>
 </head>
 <body class="mode-simple">
@@ -39,21 +48,15 @@
   </header>
 
   <main class="shell main-content" id="mainContent">
-    <div id="noticeBar" class="notice-bar" role="status">
-      <span class="notice-label">公告</span>
-      <span>已收錄 2026 年試算參數。ETF 折溢價清單使用示範快照。</span>
-    </div>
-    <aside id="welcomeBanner" class="welcome-banner" aria-label="新手引導">
-      <p>👋 第一次來嗎？花 30 秒看懂怎麼用《股息神盾》幫自己省健保費與報稅！</p>
-      <div class="welcome-actions">
-        <button class="button button-primary" id="btnWelcomeOpenGuide" type="button" aria-haspopup="dialog">📖 看 30 秒教學</button>
+    <details class="top-status">
+      <summary>2026 試算公告・隱私三不・新手教學</summary>
+      <div id="noticeBar" role="status">已收錄 2026 年試算參數。ETF 折溢價清單使用示範快照。</div>
+      <div>資料僅存本機・絕不索取券商帳密・純客觀試算，非投顧</div>
+      <aside id="welcomeBanner" aria-label="新手引導">
+        <button class="button button-primary" id="btnWelcomeOpenGuide" type="button" aria-haspopup="dialog" aria-controls="modalGuide">📖 看 30 秒教學</button>
         <button class="button" id="btnDismissWelcome" type="button">✕ 我懂了</button>
-      </div>
-    </aside>    <ul class="privacy-strip" aria-label="隱私三不安心條">
-      <li>資料僅存本機</li>
-      <li>絕不索取券商帳密</li>
-      <li>純客觀試算，非投顧</li>
-    </ul>
+      </aside>
+    </details>
 
     <div class="hub-switcher" role="group" aria-label="分館切換">
       <button type="button" id="btnHubStock" class="hub-btn" data-hub="stock" aria-pressed="true">📈 開源｜每日存股雷達</button>
@@ -61,13 +64,13 @@
     </div>
 
     <section id="hub-stock">
-      <section id="liveMarketBoard" class="card section-card" aria-labelledby="liveMarketHeading">
-        <div class="live-board-header">
-          <h2 id="liveMarketHeading">⚡ 今日存股活情報看板</h2>
+      <details id="liveMarketBoard" class="card section-card" aria-labelledby="liveMarketHeading">
+        <summary>
+          <span id="liveMarketHeading">⚡ 今日存股活情報看板</span>
           <span id="liveUpdatedBadge" class="badge badge-neutral"></span>
-        </div>
+        </summary>
         <div id="liveHighlights"></div>
-      </section>
+      </details>
 
     <div class="mode-bar" role="group" aria-label="全站顯示模式" aria-describedby="modeHint">
       <button class="button" id="btnModeSimple" type="button" data-mode="simple" aria-pressed="true">🌱 一般版（免填複雜數值）</button>
@@ -173,6 +176,43 @@
     </section>
 
     <section id="tab-premium" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-premium" hidden>
+      <section id="etfPkSection" class="card section-card" aria-labelledby="etfPkHeading">
+        <h2 id="etfPkHeading">🥊 熱門存股 1 秒 PK 擂台（客觀數據比一比）</h2>
+        <div class="pk-controls">
+          <div class="field">
+            <label for="pkSelectA">ETF A</label>
+            <select id="pkSelectA">
+              <option value="0050">0050 元大台灣50</option>
+              <option value="0056">0056 元大高股息</option>
+              <option value="00713">00713 元大台灣高息低波</option>
+              <option value="00878" selected>00878 國泰永續高股息</option>
+              <option value="00919">00919 群益台灣精選高息</option>
+              <option value="00929">00929 復華台灣科技優息</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pkSelectB">ETF B</label>
+            <select id="pkSelectB">
+              <option value="0050">0050 元大台灣50</option>
+              <option value="0056">0056 元大高股息</option>
+              <option value="00713">00713 元大台灣高息低波</option>
+              <option value="00878">00878 國泰永續高股息</option>
+              <option value="00919" selected>00919 群益台灣精選高息</option>
+              <option value="00929">00929 復華台灣科技優息</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pkBudgetSelect">投資預算（元）</label>
+            <select id="pkBudgetSelect">
+              <option value="100000">10 萬</option>
+              <option value="300000">30 萬</option>
+              <option value="500000">50 萬</option>
+              <option value="1000000">100 萬</option>
+            </select>
+          </div>
+        </div>
+        <div id="pkCompareResult" class="compare-grid" aria-live="polite"></div>
+      </section>
       <div class="page-heading">
         <h1>ETF 折溢價紅綠燈</h1>
         <p id="snapshotMeta" role="status">資料來源為本機示範快照。</p>
@@ -222,6 +262,12 @@
             <div class="card kpi"><dt>平均殖利率</dt><dd id="kpiAvgYield" class="amount">—</dd></div>
             <div class="card kpi"><dt>預估年度補充保費</dt><dd id="kpiAnnualNhi" class="amount">—</dd></div>
           </dl>
+          <section id="healthScoreCard" class="card section-card" aria-labelledby="healthScoreHeading">
+            <h2 id="healthScoreHeading">🩺 我的存股體質健康度 0～100 分評分卡</h2>
+            <p aria-live="polite"><strong id="healthScoreValue">—</strong> / 100 分 <span id="healthScoreGrade" class="badge badge-neutral">待評分</span></p>
+            <ul id="healthChecksList" aria-label="三項存股體檢" aria-live="polite"></ul>
+            <button id="btnDownloadHealthCard" class="button button-primary" type="button">📥 下載健康度分享圖</button>
+          </section>
           <div class="card section-card">
             <div class="card-heading">
               <h2>12 個月領息月曆</h2>
@@ -460,6 +506,7 @@
         <label for="newDealUrl">商品連結</label>
         <input type="url" id="newDealUrl">
         <button type="button" class="button button-primary" id="btnAddLocalDeal">試上架</button>
+        <button type="button" class="button" id="btnExportDealsJs">📋 匯出最新 3C 分潤清單（給站長更新用）</button>
       </details>
     </section>
   </main>
@@ -651,5 +698,6 @@
       }));
     })();
   </script>
+  <script src="pro-insights.js"></script>
 </body>
 </html>

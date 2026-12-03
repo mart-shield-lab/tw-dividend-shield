@@ -99,15 +99,19 @@
       const item = presets.find((preset) => preset.code === code);
       return item ? marketRow(code + " " + item.name, money(item.price)) : marketRow(code + " 暫無資料", "");
     });
-    const missingNav = hasQuotes && quoteEntries.some(([, quote]) =>
-      !quote || typeof quote !== "object" || !Number.isFinite(Number(quote.nav)) || Number(quote.nav) <= 0
-    );
-    const redCount = hasQuotes
-      ? quoteEntries.filter(([, quote]) => Number(quote.nav) > 0 && Number(quote.price ?? quote.close) / Number(quote.nav) > 1.025).length
-      : presets.filter(({ price, nav }) => nav > 0 && (price - nav) / nav > 0.025).length;
-    const warning = missingNav
-      ? [element("p", `📊 已同步證交所 ${quoteEntries.length} 檔真實收盤價（即時淨值待第 2 階段串接後自動精算）`)]
-      : [element("p", `⚠️ 溢價超過 2.5%：${redCount} 檔`), element("p", hasQuotes ? "依最新收盤價與淨值計算" : "依示範基準數據計算")];
+    const syncedQuotes = Object.values(quotes).filter((quote) => {
+      const nav = Number(quote?.nav);
+      return Number.isFinite(nav) && nav > 0;
+    });
+    const redCount = syncedQuotes.filter((quote) => {
+      const price = Number(quote.price ?? quote.close);
+      return Number.isFinite(price) && price / Number(quote.nav) > 1.025;
+    }).length;
+    const warning = syncedQuotes.length
+      ? [element("p", `⚠️ 溢價超過 2.5%：${redCount} 檔`), element("p", "🟢 已同步官方最新淨值")]
+      : [element("p", hasQuotes
+        ? `📊 已同步證交所 ${quoteEntries.length} 檔真實收盤價（即時淨值待同步後自動精算）`
+        : "📌 尚未同步官方淨值")];
 
     let reminders;
     if (market.upcomingExDiv?.length) {
