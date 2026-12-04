@@ -1085,3 +1085,67 @@ input[type="checkbox"] { width: 1.18rem; height: 1.18rem; margin: 0; flex: none;
     #liveMarketBoard::details-content { transition: none; }
   }
 }
+
+.public-pricing {
+  width: min(calc(100% - 2rem), 1040px);
+  margin: clamp(1.5rem, 4vw, 3rem) auto;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.public-pricing h2 {
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  text-align: center;
+}
+
+.public-pricing-intro {
+  max-inline-size: 44rem;
+  margin: .75rem auto 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.public-pricing-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap);
+  margin-block: 1.5rem;
+}
+
+.public-pricing-card {
+  display: grid;
+  align-content: start;
+  gap: .6rem;
+  padding: clamp(1rem, 2vw, 1.4rem);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) - 4px);
+  background: var(--subtle);
+}
+
+.public-pricing-card-featured {
+  border-color: var(--primary);
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--line));
+  background: var(--tint);
+}
+
+.public-pricing-card p,
+.public-pricing-note { color: var(--muted); }
+
+.public-pricing-price {
+  color: var(--primary);
+  font-size: 2rem;
+  line-height: 1.15;
+}
+
+.public-pricing-note {
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--line);
+  font-size: .875rem;
+}
+
+@media (min-width: 48rem) {
+  .public-pricing-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

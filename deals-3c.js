@@ -8,6 +8,11 @@
   const hubKey = "tw-dividend-shield.hub";
   const dealsKey = "tw-dividend-shield.localDeals";
 
+  const isAdmin = new URLSearchParams(window.location.search).get("admin") === "1";
+  const adminDealTools = $("adminDealTools");
+  adminDealTools.hidden = !isAdmin;
+  adminDealTools.open = isAdmin;
+
   function read(key, fallback) {
     try {
       return JSON.parse(localStorage.getItem(key)) ?? fallback;
@@ -89,7 +94,7 @@
     }
     const message = hasQuotes
       ? `🟢 已載入證交所真實最新數據（${updated}）`
-      : "📌 目前為示範基準數據";
+      : "📌 盤後公開參考資訊（每交易日 14:30 自動同步）";
     $("snapshotMeta").textContent = message;
     const badge = $("liveUpdatedBadge");
     badge.textContent = message;

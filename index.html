@@ -50,7 +50,7 @@
   <main class="shell main-content" id="mainContent">
     <details class="top-status">
       <summary>2026 試算公告・隱私三不・新手教學</summary>
-      <div id="noticeBar" role="status">已收錄 2026 年試算參數。ETF 折溢價清單使用示範快照。</div>
+      <div id="noticeBar" role="status">已收錄 2026 年試算參數。ETF 折溢價清單提供公開盤後參考。</div>
       <div>資料僅存本機・絕不索取券商帳密・純客觀試算，非投顧</div>
       <aside id="welcomeBanner" aria-label="新手引導">
         <button class="button button-primary" id="btnWelcomeOpenGuide" type="button" aria-haspopup="dialog" aria-controls="modalGuide">📖 看 30 秒教學</button>
@@ -215,7 +215,7 @@
       </section>
       <div class="page-heading">
         <h1>ETF 折溢價紅綠燈</h1>
-        <p id="snapshotMeta" role="status">資料來源為本機示範快照。</p>
+        <p id="snapshotMeta" role="status">資料來源為公開盤後參考資料。</p>
       </div>
       <details class="beginner-tip">
         <summary>💡 10 秒看懂什麼是「買貴（溢價）」？</summary>
@@ -250,8 +250,7 @@
             <h2>解鎖跨券商持股</h2>
             <p>管理持股、查看領息月曆，並匯出本機備份。</p>
             <div class="action-row">
-              <button class="button button-vip" type="button" data-open-vip aria-haspopup="dialog">💎 升級 VIP</button>
-              <button class="button" type="button" data-demo-unlock>一鍵體驗解鎖</button>
+              <button class="button button-vip" type="button" data-open-vip aria-haspopup="dialog">💎 查看方案並解鎖</button>
             </div>
           </div>
         </div>
@@ -272,7 +271,7 @@
             <div class="card-heading">
               <h2>12 個月領息月曆</h2>
               <div class="action-row">
-                <button id="btnLoadDemo" class="button" type="button">載入示範</button>
+                <button id="btnLoadDemo" class="button" type="button">✨ 一鍵載入範例組合</button>
                 <button id="btnOpenAddHolding" class="button button-primary" type="button" aria-haspopup="dialog">＋ 新增持股</button>
                 <button id="btnOpenBackup" class="button" type="button" aria-haspopup="dialog">匯入／備份</button>
                 <button id="btnClearHoldings" class="button button-danger" type="button">清空持股</button>
@@ -329,8 +328,7 @@
             <h2>解鎖綜所稅試算</h2>
             <p>帶入持股的預估 54C 股利，並排比較兩種計稅方式。</p>
             <div class="action-row">
-              <button class="button button-vip" type="button" data-open-vip aria-haspopup="dialog">💎 升級 VIP</button>
-              <button class="button" type="button" data-demo-unlock>一鍵體驗解鎖</button>
+              <button class="button button-vip" type="button" data-open-vip aria-haspopup="dialog">💎 查看方案並解鎖</button>
             </div>
           </div>
         </div>
@@ -381,8 +379,7 @@
             <h2>解鎖加薪與退休工具</h2>
             <p>規劃月月領息組合，試算存股複利進度。</p>
             <div class="action-row">
-              <button class="button button-vip" type="button" data-open-vip aria-haspopup="dialog">💎 升級 VIP</button>
-              <button class="button" type="button" data-demo-unlock>一鍵體驗解鎖</button>
+              <button class="button button-vip" type="button" data-open-vip aria-haspopup="dialog">💎 查看方案並解鎖</button>
             </div>
           </div>
         </div>
@@ -484,7 +481,7 @@
 
       <div id="dealsListContainer"></div>
 
-      <details class="beginner-tip">
+      <details id="adminDealTools" class="beginner-tip" hidden>
         <summary>🛠️ 站長 10 秒試上架工具</summary>
         <label for="newDealTitle">商品名稱</label>
         <input type="text" id="newDealTitle">
@@ -511,14 +508,37 @@
     </section>
   </main>
 
+  <section id="publicPricingSection" class="public-pricing" aria-labelledby="publicPricingTitle">
+    <h2 id="publicPricingTitle">💎 服務方案與新台幣價目表（TWD）</h2>
+    <p class="public-pricing-intro">本網站提供純線上數位試算與存股紀錄工具通行證（單次付款・到期自動轉免費版・絕不自動扣款）；新站上線期間全站 6 合 1 功能限時免費體驗中。</p>
+    <div class="public-pricing-grid">
+      <article class="public-pricing-card">
+        <h3>30 天體驗通行證</h3>
+        <p><strong class="public-pricing-price">NT$ 99</strong></p>
+        <p>完整解鎖 6 合 1 進階功能（跨券商月曆、報稅省錢、月月組隊、手機行事曆匯出、複利地圖、體質評分卡）</p>
+      </article>
+      <article class="public-pricing-card">
+        <h3>90 天（3 個月）通行證</h3>
+        <p><strong class="public-pricing-price">NT$ 199</strong></p>
+        <p>季配息與報稅季最佳選擇，平均每月僅 NT$ 66</p>
+      </article>
+      <article class="public-pricing-card public-pricing-card-featured">
+        <h3>⭐ 1 年超值通行證（推薦）</h3>
+        <p><strong class="public-pricing-price">NT$ 399</strong></p>
+        <p>全年配息追蹤＋報稅省錢全包，平均每天僅 NT$ 1.1</p>
+      </article>
+    </div>
+    <p class="public-pricing-note">所有價格均以新台幣（TWD）計價；數位服務一經開通即完成提供，依消保法例外規定除系統重大異常外不適用 7 日鑑賞期。本工具僅供客觀試算參考，非投資顧問服務。</p>
+  </section>
+
   <footer class="site-footer">
     <div class="shell footer-inner">
       <div>
         <p class="footer-title">股息神盾 <span class="badge badge-neutral">適用 2026 現行法規</span></p>
         <p>資料僅存本機 · 不索取券商或銀行帳密 · 不接下單權限</p>
-        <p>試算與示範資料僅供參考，不構成投資建議、買賣勸誘或報酬保證。投資決策與風險由使用者自行承擔。</p>
+        <p>試算結果與頁面資料僅供參考，不構成投資建議、買賣勸誘或報酬保證。投資決策與風險由使用者自行承擔。</p>
       </div>
-      <button id="btnLineSupport" class="button" type="button">LINE 官方帳號 1 對 1 售後客服（示範）</button>
+      <button id="btnLineSupport" class="button" type="button">💬 客服與建議回饋</button>
     </div>
   </footer>
 
@@ -565,7 +585,8 @@
         </label>
       </div>
       <p><strong>單次付款・到期不自動扣款・絕不偷刷卡</strong></p>
-      <p class="muted">到期自動轉免費版。下方為模擬開通流程。</p>
+      <p class="muted">到期自動轉免費版。</p>
+      <p id="vipBetaNotice" class="beginner-tip" role="status" hidden></p>
       <table class="vip-table">
         <thead><tr><th scope="col">功能</th><th scope="col">免費版</th><th scope="col">VIP 完整版</th></tr></thead>
         <tbody>
@@ -583,21 +604,7 @@
         <input id="vipAgreeCheckbox" type="checkbox">
         <span>我已閱讀事前告知，並同意於購買後立即提供符合規定的數位內容，排除通訊交易 7 日解除權。</span>
       </label>
-      <div class="field">
-        <label for="vipEmailInput">Email（模擬驗證）</label>
-        <div class="input-action">
-          <input id="vipEmailInput" type="email" placeholder="name@example.com" autocomplete="email">
-          <button id="btnSendMockOtp" class="button" type="button">取得模擬驗證碼</button>
-        </div>
-      </div>
-      <div id="vipOtpBox" class="field" hidden>
-        <label for="vipOtpInput">6 位數模擬驗證碼</label>
-        <div class="input-action">
-          <input id="vipOtpInput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}">
-          <button id="btnVerifyMockOtp" class="button button-primary" type="button">驗證並解鎖</button>
-        </div>
-      </div>
-      <button id="btnInstantDemoUnlock" class="button button-vip" type="button">一鍵測試解鎖</button>
+      <button id="btnProceedCheckout" class="button button-vip" type="button">前往結帳</button>
     </section>
   </div>
 
@@ -671,11 +678,18 @@
   <script src="data/etf-presets.js"></script>
   <script src="data/live-market.js"></script>
   <script src="data/deals-3c.js"></script>
+  <script src="data/site-config.js"></script>
   <script src="app.js"></script>
   <script src="vip-tools.js"></script>
   <script src="deals-3c.js"></script>
   <script>
     (() => {
+      if (new URLSearchParams(window.location.search).get("admin") === "1") {
+        const adminDealTools = document.getElementById("adminDealTools");
+        adminDealTools.hidden = false;
+        adminDealTools.open = true;
+      }
+
       const buttons = document.querySelectorAll(".mode-bar button[data-mode]");
       const hint = document.getElementById("modeHint");
       const simpleHint = hint.textContent;

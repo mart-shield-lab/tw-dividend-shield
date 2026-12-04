@@ -2,6 +2,8 @@
   "use strict";
 
   const { TAX_RULES, PRESETS, DATA_SNAPSHOT } = window.APP_DATA;
+  const SITE_CFG = (window.APP_DATA && window.APP_DATA.SITE_CONFIG) || {};
+  const isFreeBeta = SITE_CFG.vipLaunchMode === "free_beta";
   const { nhi, incomeTax } = TAX_RULES;
   const $ = (id) => document.getElementById(id);
   const all = (selector) => Array.from(document.querySelectorAll(selector));
@@ -32,7 +34,7 @@
 
   const state = { uiMode: read("uiMode", "simple") === "pro" ? "pro" : "simple", selectedPlan: read("selectedPlan", "365d") };
   let masked = read("mask", false) === true;
-  let vip = read("vip", false) === true;
+  const vip = isFreeBeta;
   let holdings = [];
   const subscribers = new Set();
   try {
@@ -236,41 +238,24 @@
     showModal("modalChangelog");
   });
 
-  let otp = null;
-  const otpHint = node("p");
-  otpHint.setAttribute("role", "status");
-  $("vipOtpBox").append(otpHint);
-  const freePreview = button("切回免費版預覽", () => setVip(false));
-  $("btnInstantDemoUnlock").after(freePreview);
-
   function renderVip() {
-    $("vipBadge").textContent = vip ? (state.selectedPlan === "demo" ? "💎 VIP 體驗中" : "💎 VIP " + ({ "30d": "30日通行證", "90d": "90日通行證", "365d": "1年通行證" }[state.selectedPlan] || "1年通行證")) : "免費版";
+    $("vipBadge").textContent = isFreeBeta ? SITE_CFG.betaBadgeText : "免費版";
     $("vipBadge").className = "badge " + (vip ? "badge-vip" : "badge-neutral");
-    $("btnOpenVip").textContent = vip ? "💎 VIP 管理" : "💎 升級 VIP";
-    freePreview.hidden = !vip;
+    $("btnOpenVip").textContent = isFreeBeta ? "💎 方案介紹" : "💎 升級 VIP";
+    const betaNotice = $("vipBetaNotice");
+    betaNotice.hidden = !isFreeBeta;
+    betaNotice.textContent = SITE_CFG.betaBannerText || "";
+    $("btnProceedCheckout").textContent = isFreeBeta
+      ? "🎉 目前全功能限時免費中，直接開始使用"
+      : "前往結帳";
     ["portfolioVipGate", "taxVipGate", "plannerVipGate"].forEach((id) => {
       const gate = $(id);
       gate.hidden = vip;
-      gate.nextElementSibling.inert = !vip;
       gate.parentElement.classList.toggle("is-locked", !vip);
       const content = gate.nextElementSibling;
       if (content) content.inert = !vip;
     });
     notifyBridge();
-  }
-
-  function setVip(value) {
-    closeModal();
-    vip = value;
-    if (!value) state.selectedPlan = read("selectedPlan", "365d");
-    else if (state.selectedPlan !== "demo") write("selectedPlan", state.selectedPlan, false);
-    otp = null;
-    $("vipOtpBox").hidden = true;
-    $("vipOtpInput").value = "";
-    $("vipAgreeCheckbox").checked = false;
-    write("vip", vip);
-    renderVip();
-    if (vip) document.querySelector(".tab-btn.active").focus();
   }
 
   function requireConsent() {
@@ -300,32 +285,19 @@
   const initialPlan = all(".pricing-grid [data-plan]").find((card) => card.dataset.plan === state.selectedPlan) || all(".pricing-grid [data-plan]").find((card) => card.dataset.plan === "365d");
   if (initialPlan) initialPlan.click();
   all("[data-open-vip]").forEach((item) => item.addEventListener("click", () => showModal("modalVip")));
-  all("[data-demo-unlock]").forEach((item) => item.addEventListener("click", () => { state.selectedPlan = "demo"; setVip(true); }));
-  click("btnInstantDemoUnlock", () => setVip(true));
-  click("btnSendMockOtp", () => {
-    if (!requireConsent()) return;
-    const email = $("vipEmailInput");
-    if (!email.value || !email.checkValidity()) {
-      alert("請輸入有效的 Email。");
-      email.focus();
+  click("btnProceedCheckout", () => {
+    if (isFreeBeta) {
+      closeModal();
       return;
     }
-    otp = { email: email.value, code: String(Math.floor(100000 + Math.random() * 900000)) };
-    otpHint.textContent = "示範驗證碼 " + otp.code + "（本機模擬）";
-    $("vipOtpBox").hidden = false;
-    $("vipOtpInput").value = "";
-    $("vipOtpInput").focus();
-  });
-  click("btnVerifyMockOtp", () => {
     if (!requireConsent()) return;
-    if (!otp || otp.email !== $("vipEmailInput").value || otp.code !== $("vipOtpInput").value.trim()) {
-      alert("驗證碼或 Email 不符，請確認或重新取得驗證碼。");
-      return;
-    }
-    setVip(true);
+    const checkoutUrl = SITE_CFG.checkoutUrls?.[state.selectedPlan];
+    if (checkoutUrl) window.location.assign(checkoutUrl);
+    else alert("正式刷卡通道開通中，歡迎透過客服聯繫搶先預約！");
   });
   click("btnLineSupport", () => {
-    alert("您好！目前為本機示範版，LINE 售後客服將於正式上線後提供。");
+    if (SITE_CFG.lineOfficialUrl) window.open(SITE_CFG.lineOfficialUrl, "_blank", "noopener,noreferrer");
+    else alert(SITE_CFG.supportNote);
   });
 
   function syncRange(inputId, rangeId, render) {
@@ -428,7 +400,7 @@
     if (!simple) advice.append(node("strong", "安全張數建議"));
     if (ratio === 0) {
       advice.append(node("p", simple ? "這檔屬於海外收益，免扣台灣二代健保喔！" :
-        "本次無 54C 股利所得。若配息屬海外所得（如美債 ETF 示範資料），免扣補充保費。"));
+        "本次無 54C 股利所得。若配息屬海外所得（如範例組合中的美債 ETF 配息），免扣補充保費。"));
     } else if (taxablePerShare === 0 || rate === 0) {
       advice.append(node("p", simple
         ? (rate === 0 ? "依照你設定的扣費條件，這次不用扣健保費。" : "先選一檔熱門股，就能看看買幾張以內免扣健保費。")
@@ -632,7 +604,7 @@
   });
 
   click("btnLoadDemo", () => {
-    if (!vip || (holdings.length && !confirm("載入示範會取代目前持股，確定載入？"))) return;
+    if (!vip || (holdings.length && !confirm("載入範例組合會取代目前持股，確定載入？"))) return;
     saveHoldings([
       ["0050", "元大證券", 10], ["0056", "凱基證券", 50],
       ["00878", "國泰證券", 20], ["2330", "富邦證券", 2],
