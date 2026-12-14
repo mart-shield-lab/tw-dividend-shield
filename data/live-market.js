@@ -1,194 +1,179 @@
 window.APP_DATA = window.APP_DATA || {};
 window.APP_DATA.LIVE_MARKET = {
-  "fetchedAt": "2026-12-11T08:27:44.565Z",
-  "source": "證交所收盤價、櫃買中心收盤價、證交所除權息預告、證交所 ETF 預估淨值",
+  "fetchedAt": "2026-12-14T09:05:03.309Z",
+  "source": "證交所收盤價、證交所除權息預告、證交所 ETF 預估淨值",
   "quotes": {
     "2330": {
-      "price": 2110,
-      "change": 0,
-      "tradeDate": "2026-12-10"
+      "price": 2010,
+      "change": -100,
+      "tradeDate": "2026-12-11"
     },
     "2412": {
-      "price": 169,
-      "change": 2,
-      "tradeDate": "2026-12-10"
+      "price": 168.5,
+      "change": -0.5,
+      "tradeDate": "2026-12-11"
     },
     "2884": {
-      "price": 39.7,
-      "change": 0.7,
-      "tradeDate": "2026-12-10"
+      "price": 39.1,
+      "change": -0.6,
+      "tradeDate": "2026-12-11"
     },
     "2886": {
-      "price": 46.45,
-      "change": 0.95,
-      "tradeDate": "2026-12-10"
+      "price": 46.75,
+      "change": 0.3,
+      "tradeDate": "2026-12-11"
     },
     "2891": {
-      "price": 60.3,
-      "change": -0.1,
-      "tradeDate": "2026-12-10"
+      "price": 57,
+      "change": -3.3,
+      "tradeDate": "2026-12-11"
     },
     "0050": {
-      "price": 91.1,
-      "change": 0.65,
-      "tradeDate": "2026-12-10",
-      "nav": 86.06
+      "price": 86.15,
+      "change": -4.95,
+      "tradeDate": "2026-12-11",
+      "nav": 86.97
     },
     "0056": {
-      "price": 46.84,
-      "change": 0.59,
-      "tradeDate": "2026-12-10",
-      "nav": 44.81
+      "price": 45,
+      "change": -1.84,
+      "tradeDate": "2026-12-11",
+      "nav": 44.37
     },
     "006208": {
-      "price": 205.65,
-      "change": 2.55,
-      "tradeDate": "2026-12-10",
-      "nav": 193.61
+      "price": 193.7,
+      "change": -11.95,
+      "tradeDate": "2026-12-11",
+      "nav": 195.68
     },
     "00662": {
-      "price": 22.53,
-      "change": 0.19,
-      "tradeDate": "2026-12-10",
-      "nav": 22.02
+      "price": 21.85,
+      "change": -0.68,
+      "tradeDate": "2026-12-11",
+      "nav": 22.31
     },
     "00713": {
-      "price": 59.9,
-      "change": 0.7,
-      "tradeDate": "2026-12-10",
-      "nav": 58.81
+      "price": 59.1,
+      "change": -0.8,
+      "tradeDate": "2026-12-11",
+      "nav": 59.01
     },
     "00757": {
-      "price": 128.1,
-      "change": 1.6,
-      "tradeDate": "2026-12-10",
-      "nav": 125.42
+      "price": 124.95,
+      "change": -3.15,
+      "tradeDate": "2026-12-11",
+      "nav": 130.99
     },
     "00830": {
-      "price": 66.6,
-      "change": 2.35,
-      "tradeDate": "2026-12-10",
-      "nav": 64.41
+      "price": 63.55,
+      "change": -3.05,
+      "tradeDate": "2026-12-11",
+      "nav": 67.03
     },
     "00878": {
-      "price": 28.45,
-      "change": 0.25,
-      "tradeDate": "2026-12-10",
-      "nav": 27.37
+      "price": 27.5,
+      "change": -0.95,
+      "tradeDate": "2026-12-11",
+      "nav": 27.39
     },
     "00881": {
-      "price": 40.1,
-      "change": 0.31,
-      "tradeDate": "2026-12-10",
-      "nav": 37.63
+      "price": 37.53,
+      "change": -2.57,
+      "tradeDate": "2026-12-11",
+      "nav": 37.94
     },
     "00891": {
-      "price": 27.84,
-      "change": 0.57,
-      "tradeDate": "2026-12-10",
-      "nav": 25.99
+      "price": 25.95,
+      "change": -1.89,
+      "tradeDate": "2026-12-11",
+      "nav": 26.28
     },
     "00892": {
-      "price": 29.34,
-      "change": 0.51,
-      "tradeDate": "2026-12-10",
-      "nav": 27.36
+      "price": 27.24,
+      "change": -2.1,
+      "tradeDate": "2026-12-11",
+      "nav": 27.75
     },
     "00900": {
-      "price": 16.85,
-      "change": 0.21,
-      "tradeDate": "2026-12-10",
-      "nav": 16.36
+      "price": 16.33,
+      "change": -0.52,
+      "tradeDate": "2026-12-11",
+      "nav": 16.41
     },
     "00915": {
-      "price": 28.51,
-      "change": 0.27,
-      "tradeDate": "2026-12-10",
-      "nav": 27.71
+      "price": 27.64,
+      "change": -0.87,
+      "tradeDate": "2026-12-11",
+      "nav": 27.99
     },
     "00918": {
-      "price": 29.48,
-      "change": 0.22,
-      "tradeDate": "2026-12-10",
-      "nav": 28.49
+      "price": 28.6,
+      "change": -0.88,
+      "tradeDate": "2026-12-11",
+      "nav": 28.5
     },
     "00919": {
-      "price": 27.31,
-      "change": 0.18,
-      "tradeDate": "2026-12-10",
-      "nav": 26.3
+      "price": 26.49,
+      "change": -0.82,
+      "tradeDate": "2026-12-11",
+      "nav": 26.41
     },
     "00922": {
-      "price": 33.25,
-      "change": 0.43,
-      "tradeDate": "2026-12-10",
-      "nav": 31.29
+      "price": 31.25,
+      "change": -2,
+      "tradeDate": "2026-12-11",
+      "nav": 31.57
     },
     "00923": {
-      "price": 32.92,
-      "change": 0.29,
-      "tradeDate": "2026-12-10",
-      "nav": 30.93
+      "price": 30.95,
+      "change": -1.97,
+      "tradeDate": "2026-12-11",
+      "nav": 31.2
     },
     "00929": {
-      "price": 23.19,
-      "change": 0.26,
-      "tradeDate": "2026-12-10",
-      "nav": 22.11
+      "price": 22.13,
+      "change": -1.06,
+      "tradeDate": "2026-12-11",
+      "nav": 22.04
     },
     "00934": {
-      "price": 25.68,
-      "change": 0.33,
-      "tradeDate": "2026-12-10",
-      "nav": 24.81
+      "price": 24.8,
+      "change": -0.88,
+      "tradeDate": "2026-12-11",
+      "nav": 24.78
     },
     "00936": {
-      "price": 18.46,
-      "change": 0.29,
-      "tradeDate": "2026-12-10",
-      "nav": 17.81
+      "price": 17.74,
+      "change": -0.72,
+      "tradeDate": "2026-12-11",
+      "nav": 17.8
     },
     "00939": {
-      "price": 20.97,
-      "change": 0.19,
-      "tradeDate": "2026-12-10",
-      "nav": 20.38
+      "price": 20.36,
+      "change": -0.61,
+      "tradeDate": "2026-12-11",
+      "nav": 20.4
     },
     "00940": {
-      "price": 11.27,
-      "change": 0,
-      "tradeDate": "2026-12-10",
+      "price": 10.84,
+      "change": -0.43,
+      "tradeDate": "2026-12-11",
       "nav": 10.91
     },
     "00679B": {
-      "price": 26.79,
-      "change": 0.25,
-      "tradeDate": "2026-12-11",
-      "nav": 26.844
-    },
-    "00687B": {
-      "price": 28.15,
-      "change": 0.25,
-      "tradeDate": "2026-12-11",
-      "nav": 28.1753
+      "nav": 26.7774
     },
     "00720B": {
-      "price": 32.56,
-      "change": 0.22,
-      "tradeDate": "2026-12-11",
-      "nav": 32.5477
+      "nav": 32.451
     },
     "00751B": {
-      "price": 31.27,
-      "change": 0.19,
-      "tradeDate": "2026-12-11",
-      "nav": 31.2532
+      "nav": 31.165
+    },
+    "00687B": {
+      "nav": 28.0994
     },
     "00937B": {
-      "price": 14.46,
-      "change": 0.09,
-      "tradeDate": "2026-12-11",
-      "nav": 14.445
+      "nav": 14.4135
     }
   },
   "upcomingExDiv": [
@@ -196,13 +181,13 @@ window.APP_DATA.LIVE_MARKET = {
       "code": "00936",
       "name": "台新永續高息中小",
       "exDate": "2026-12-15",
-      "cashDiv": null
+      "cashDiv": 0.12
     },
     {
       "code": "00881",
       "name": "國泰台灣科技龍頭",
       "exDate": "2026-12-16",
-      "cashDiv": null
+      "cashDiv": 1.35
     },
     {
       "code": "00900",
