@@ -126,3 +126,16 @@ window.APP_DATA.DEALS_3C = [
     postedAt: "2026-12-03",
   },
 ];
+
+
+// BEGIN PTT LIFEISMONEY PUBLIC DEALS
+// PTT 省錢板公開文章，包含標題、原文連結與發布時間。
+window.APP_DATA.DEALS_3C_PUBLIC = [
+  {
+    "title": "[情報] LG 27G411A 27吋螢幕 2608元",
+    "url": "https://www.ptt.cc/bbs/Lifeismoney/M.1797925551.A.426.html",
+    "postedAt": "2026-12-22T07:45:51.000Z"
+  }
+];
+window.APP_DATA.DEALS_META.updatedAt = "2026-12-23 15:41";
+// END PTT LIFEISMONEY PUBLIC DEALS
